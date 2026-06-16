@@ -1,0 +1,44 @@
+# requests：負責Download網頁原始碼
+import requests
+
+# BeautifulSoup：篩選器，負責從網頁原始碼解析並取出需求資料
+from bs4 import BeautifulSoup
+
+# url：變數，負責存放爬蟲的網址
+url = "https://example.com"
+
+# try-except機制：保護措施，防止程式因斷網或網址打錯而崩潰用
+try:
+    
+    # 呼叫requests對目標網址發送get請求
+    # 下載的網頁完整資料會暫存到response裡
+    response = requests.get(url)
+    
+    # 檢查網站回傳的狀態碼是否為200(狀態碼為200時，代表網路連接正常)
+    if response.status_code == 200:
+        
+        # 呼叫BeautifulSoup開始解析網頁。
+        # response.text是網頁的HTML原始碼，'html.parser'為指定用Python內建的解析器來讀取。
+        # 解析完後，完整的網頁結構會存入soup裡
+        soup = BeautifulSoup(response.text, 'html.parser')
+        
+        # 從解析好的網頁結構soup裡，找到第一個<title>標籤，並且只取裡面的「純文字檔 (.text)」
+        # 取得的文字會存進page_title這個變數裡
+        page_title = soup.title.text
+        
+        # 在螢幕上顯示提示字串，表示爬蟲程序正常進行
+        print("--- 程序正常 ---")
+        
+        # 在螢幕上顯示出剛撈到的網頁標題。f"..."的作用為把變數帶入字串中
+        print(f"網頁標題是: {page_title}")
+        
+    # 如果狀態碼不是 200（例如遇到404無法找到網頁，或是500網站的伺服器損壞）
+    else:
+        # 在螢幕上顯示錯誤訊息，並同時顯示當時的狀態碼為多少，方便檢查錯誤原因
+        print(f"連線失敗，狀態碼：{response.status_code}")
+
+# 如果執行try的程式碼時發生任何意外（例如無網路導致的連線失敗）
+except Exception as e:
+    
+    # 程式不會崩潰，而是執行下列程式，在螢幕上顯示出具體的錯誤（錯誤原因會儲存在變數e裡面）
+    print(f"發生錯誤: {e}")
